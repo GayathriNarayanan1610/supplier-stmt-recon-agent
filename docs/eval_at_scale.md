@@ -1,6 +1,6 @@
 # At-scale evaluation
 
-**9,532/9,532 booking results correct** across 3 runs (seeds 7, 11, 23), 934 statements and 10,139 statement lines. Run on 2026-11-29 in 87 s, with no model calls.
+**9,532/9,532 booking results correct** across 3 runs (seeds 7, 11, 23), 934 statements and 10,139 statement lines. Run on 2026-11-29 in 156 s, with no model calls.
 
 **Data.** Real stay dates, nights and nightly rates come from the public Hotel Booking Demand dataset (Antonio, de Almeida & Nunes, 2019, *Data in Brief* 22: 41-49, doi:10.1016/j.dib.2018.11.126, open-access CC BY). Each run samples 3,000 non-cancelled bookings and spreads them across 12 invented suppliers using 6 statement layouts.
 
@@ -37,11 +37,11 @@ Each statement is read again with a deliberately wrong mapping. A **silent error
 | Seed | Wrong mapping | Bookings that should match | Silently matched | Flagged instead | Meaning check caught the swap |
 | --- | --- | --- | --- | --- | --- |
 | 7 | net and gross swapped | 2,304 | 0 | 2,304 | 249/249 statements |
-| 7 | wrong decimal separator | 2,304 | 0 | 2,304 | not applicable: every amount becomes unreadable |
+| 7 | wrong decimal separator | 2,304 | 0 | 2,304 | not applicable: the amounts no longer parse, so every line is flagged |
 | 11 | net and gross swapped | 2,311 | 0 | 2,311 | 250/254 statements |
-| 11 | wrong decimal separator | 2,311 | 0 | 2,311 | not applicable: every amount becomes unreadable |
+| 11 | wrong decimal separator | 2,311 | 0 | 2,311 | not applicable: the amounts no longer parse, so every line is flagged |
 | 23 | net and gross swapped | 2,274 | 0 | 2,274 | 247/248 statements |
-| 23 | wrong decimal separator | 2,274 | 0 | 2,274 | not applicable: every amount becomes unreadable |
+| 23 | wrong decimal separator | 2,274 | 0 | 2,274 | not applicable: the amounts no longer parse, so every line is flagged |
 
 False alarms from the meaning check, on statements read with the correct mapping:
 

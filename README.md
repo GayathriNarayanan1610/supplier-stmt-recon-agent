@@ -1,40 +1,38 @@
 # Supplier statement reconciliation agent
 
-The agent learns each hotel supplier's statement layout once, with a person's approval, then reconciles that supplier's statements with no model calls. When a later file renames or drops a column it uses, it **stops and asks** instead of guessing. It also stops when the headers stay the same but the amounts change meaning (net to gross); that check uses plain code, not the model.
+The agent learns each hotel supplier's statement layout once, with a person's approval, then reconciles that supplier's statements with no model calls. When a later file renames or drops a column it uses, it **stops and asks** instead of guessing. It also stops when the headers stay the same but the amounts change meaning (net to gross),  that check uses plain code, not the model.
 
 | Result | Measured |
 | --- | --- |
-| Full demo (2 onboardings, 1 repeat run, 1 changed-column run) | **778 of 10,000 tokens**, $0.000520 (prompt v2; v1 was 636 — see [token ledger](docs/token_ledger.md)) |
+| Full demo | **778 of 10,000 tokens**, $0.000520 (prompt v2; v1 was 636 - see [token ledger](docs/token_ledger.md)) |
 | Repeat run with nothing changed | **0 model calls** |
 | Test set | **27/27 cases pass** ([docs/test_results.md](docs/test_results.md)) |
 | At-scale evaluation on 3,000 real bookings × 3 seeds | **9,532/9,532 correct**; **0 silent errors** under deliberately wrong mappings ([docs/eval_at_scale.md](docs/eval_at_scale.md)) |
 | Unit, flow, security, rate-limit and UI tests | 103 pass (`pytest`) |
 
-Written for the Wego SDE – AI & Automations take-home: Mission 1 is built here, and Missions 2 and 3 are one-page sketches in `docs/`. The brief's core is the first three sections below. The section [Beyond the brief](#beyond-the-brief) covers what I added afterwards, and is marked so it can be judged separately.
+Mission 1 is built here and Missions 2 and 3 are one-page sketches in `docs/`. The brief's core is the first three sections below. The section [Beyond the brief](#beyond-the-brief) covers what I added afterwards.
 
-## Run it (under 10 minutes)
-
-Needs Python 3.11+ and a Gemini API key; the free tier from [Google AI Studio](https://aistudio.google.com) is enough for the dummy data. The tests need no key.
+## Env Setup, Data Generation and Test Execution
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate                 # Windows   (macOS/Linux: source .venv/bin/activate)
+.venv\Scripts\activate                 
 pip install -r requirements.txt
-cp .env.example .env                   # Windows: copy .env.example .env — then paste your key into .env
-python scripts/generate_data.py        # creates the dummy bookings and statements in data/
-python -m pytest -q                    # 103 passed
-python scripts/eval_report.py          # the 27-case test set and its pass rate
+
+python scripts/generate_data.py       
+python -m pytest -q                    
+python scripts/eval_report.py          
 ```
 
-### The page (for Finance)
+### The page (for Finance User)
 
 ```bash
 streamlit run app.py
 ```
 
-Pick a supplier, a statement (or upload one) and the statement month, then press **Run**. When a run pauses, the proposed mapping appears as a form: each column has sample values, and the checks turn red or green as you change it. Enter your name and approve. The **Token ledger** tab shows tokens against the 10,000 budget. The **Mapping history** tab shows every approved version: who approved it, when, why it paused, and what they changed.
+Pick a supplier, a statement (or upload one) and the statement month, then press **Run**. When a run pauses, the proposed mapping appears as a form, each column has sample values and the checks turn red or green as you change it. Enter your name and approve. The **Token ledger** tab shows tokens against the 10,000 budget. The **Mapping history** tab shows every approved version who approved it, when, why it paused, and what they changed.
 
-### The demo from the command line
+### The demo from CLI
 
 ```bash
 python -m recon.cli reset
@@ -60,7 +58,7 @@ python -m recon.cli run --supplier "Oasis Retreats"     --period 2026-10 --file 
 5. **Same headers, new meaning.** Supplier A now sends gross amounts under "Net Amount". The run pauses with "19/19 sample rows now match our gross amounts", using 0 model calls.
 6. **A hard new supplier.** French headers, decimal commas, OMR only in a header, split lines, a credit note, a duplicate, a guest email and a prompt-injection attempt. The model never sees the email or the attack text, and the reviewer gets a security list.
 
-Each run writes its result to `output/<file>_result.csv`, with one status per booking: matched, amount mismatch, **partially billed**, currency mismatch, duplicate, missing in our records, missing on the statement, or unreadable.
+Each run writes its result to `output/<file>_result.csv`, with one status per booking: matched, amount mismatch, **partially billed**, currency mismatch, duplicate, missing in our records, missing on the statement or unreadable.
 
 ## How it works
 
@@ -83,7 +81,7 @@ flowchart LR
 
 - **Model:** gemini-3.1-flash-lite, only for proposing a mapping and proposing a fix. Everything else is plain Python.
 - **Flow:** a small LangGraph graph. Its `interrupt()` pauses the run for approval and resumes it with the decision.
-- **The four traps in the brief's examples, and where each is handled:**
+- **The four traps in the brief's examples and where each is handled:**
 
 | Trap | Example | Handled by |
 | --- | --- | --- |
@@ -167,10 +165,3 @@ These were added after the core build, at the reviewer-facing cost of more code 
 | Checking the statement's own total line | The TOTAL line is reported as unreadable. It could instead be checked against the sum of the lines. |
 | Meaning changes other than net/gross | The meaning check covers net/gross only. A supplier silently switching currency under the same header would show as currency mismatches, not as a paused run. |
 
-## Use of AI coding tools
-
-> **[Your own words here: where you used AI tools, and what you reviewed, ran and changed yourself.]**
-
-## Time spent
-
-> **[Your honest total, and the split by part: the core brief, then the additions beyond it.]**

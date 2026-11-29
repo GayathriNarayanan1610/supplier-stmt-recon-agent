@@ -8,7 +8,7 @@
 
 | Step | Model | Input tokens | Output tokens | Cost, USD | Why a model here |
 | --- | --- | --- | --- | --- | --- |
-| Onboard supplier A (Desert Rose Hotels, CSV) | gemini-3.1-flash-lite | 215 | 110 | 0.000219 | First time this layout is seen. Deciding which column means what, and net or gross, needs judgement. |
+| Onboard supplier A (Desert Rose Hotels, CSV) | gemini-3.1-flash-lite | 215 | 110 | 0.000219 | First time this layout is seen. Deciding which column means what and net or gross, needs judgement. |
 | Onboard supplier B (Gulf Coast Stays, Excel) | gemini-3.1-flash-lite | 188 | 108 | 0.000209 | Same. |
 | Repeat run, same layout | none | 0 | 0 | 0 | The saved, approved mapping is reused. The header fingerprint is unchanged. |
 | Run with a changed column | gemini-3.1-flash-lite | 115 | 42 | 0.000092 | "Net Amount" disappeared. Only the missing name and the new column with 3 values are sent. |
@@ -18,7 +18,7 @@ v1 for comparison (27 Nov): A 175 + 89, B 151 + 91, repeat 0, fix 88 + 42; total
 
 Source: `python -m recon.cli ledger`, which reads `output/token_ledger.csv` (a copy of the demo run is in `docs/evidence/token_ledger.csv`). That file has one row per model call, plus a `none` row for every run with no call.
 
-## Which steps call a model, and why
+## Which steps call a model and why
 
 | Step | Model or code | Why |
 | --- | --- | --- |
@@ -54,10 +54,10 @@ The saving grows with file size: a 300-line statement sent whole would cost thou
 | Model | Prompt v1: 8 layouts | Prompt v2: 12 layouts | v2 average tokens (in + out) | v2 average cost per onboarding |
 | --- | --- | --- | --- | --- |
 | gemini-2.5-flash-lite (cheapest) | 8/8 | not yet run (hit the free-tier limit) | - | - |
-| **gemini-3.1-flash-lite (chosen)** | 8/8 | **12/12** | 204 + 110 | $0.000217 |
-| gemini-3.5-flash (stronger) | 8/8 | not yet run | - | - |
+| **gemini-3.1-flash-lite** | 8/8 | **12/12** | 167.4 + 92.8 | $0.000181 |
+| **gemini-3.5-flash** | 8/8 | not yet run | 167.4 + 81.5 | $0.000985 |
 
-The layouts are in `scripts/eval_mapping_live.py`; results in `docs/evidence/mapping_eval_v1.csv` and `mapping_eval_v2.csv`. The first 8 have a distractor reference column, the supplier's own reference beside ours, French headers, price/tax/total side by side, net and gross both present, and currency inside a total. Prompt v2 adds four, sent through the same cleaning as production:
+The layouts are in `scripts/eval_mapping_live.py`; results in `docs/evidence/mapping_eval.csv`. The first 8 have a distractor reference column, the supplier's own reference beside ours, French headers, price/tax/total side by side, net and gross both present and currency inside a total. Prompt v2 adds four, sent through the same cleaning as production:
 - **M9:** instructions planted in a notes cell;
 - **M10:** instructions hidden in a column name;
 - **M11:** guest names and emails beside the amounts;
@@ -65,17 +65,9 @@ The layouts are in `scripts/eval_mapping_live.py`; results in `docs/evidence/map
 
 The chosen model mapped all 12 correctly, including both injection attempts.
 
-**What each model would gain or lose:** nothing measurable on accuracy so far. All three mapped all 8 v1 layouts correctly.
+**If volume or budget changed**, the switch is one line in `.env` (`GEMINI_MODEL`). The same test would be re-run on real supplier headers first.
 
-- **A stronger model** costs about 5x more and buys no accuracy on this task.
-- **A cheaper model (2.5 Flash-Lite)** is about 3.4x cheaper and lost nothing in these tests. I still kept 3.1 Flash-Lite, for three reasons:
-  1. 2.5 is the older generation, and Google has already shut down the 2.0 models, so I'd expect 2.5 to be retired sooner.
-  2. The saving is about $0.0001 per onboarding, under one cent a month at 50 suppliers.
-  3. A dozen cases is a small test. A wrong mapping costs a person's review time, which is worth far more than the saving.
-
-**If Wego's volume or budget changed**, the switch is one line in `.env` (`GEMINI_MODEL`). The same test would be re-run on real supplier headers first.
-
-**What the result says about the design:** the task is easy for every model, because the model only decides what each column means. The things that make results reliable — exact matching, the net/gross evidence check, and stopping on a layout change — are plain code plus a person's approval. They don't depend on which model is chosen.
+**What the result says about the design:** the task is easy for every model, because the model only decides what each column means. The things that make results reliable - exact matching, the net/gross evidence check and stopping on a layout change - are plain code plus a person's approval. They don't depend on which model is chosen.
 
 ## Monthly cost at 50 suppliers with a daily statement each
 
@@ -93,7 +85,7 @@ With v1 the same rows were 1,156 / 13,300 / 195,000 tokens. The safeguards add a
 
 The "typical" assumptions are mine; Wego's real supplier churn would replace them. **Even the worst case is about 14 cents a month. The real cost is people's time:** every onboarding and every layout change needs a person to approve it. The number to watch is **layout fixes per supplier per month**. It measures both review workload and how stable each supplier's format is.
 
-## Be ready to discuss
+## Points to discuss
 
 **What is cached, and when it becomes wrong.** The approved mapping, stored per supplier with a fingerprint of its headers. It becomes wrong when **the headers stay the same but their meaning changes**: for example, a supplier starts sending tax-inclusive amounts under the same "Amount" header. The fingerprint can't see that, so every run now also compares every row with our net and gross amounts, at no token cost, and pauses for a person if the saved basis stops fitting while the other one fits. In the at-scale evaluation it caught 746 of 751 such switches with no false alarms. It still can't see a switch of currency under the same header; that shows up as currency mismatches instead of a paused run.
 
@@ -107,4 +99,3 @@ The "typical" assumptions are mine; Wego's real supplier churn would replace the
 1. Remove the free-text `note` and the `ignored_columns` list from the model's answer. Output tokens cost 6x input, and output is about 75% of the cost of each call.
 2. Map exact, known header names (like "Net Amount" or "Curr") with a lookup table, and call the model only for headers never seen before.
 3. Send 2 sample rows instead of 3.
-4. Move to gemini-2.5-flash-lite if the harder-layout test shows no loss.

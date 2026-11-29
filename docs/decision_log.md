@@ -2,13 +2,13 @@
 
 These are the five choices that shaped the agent most. Each one names the option I rejected and why. The two marked **least sure** are the ones I'd most like to discuss.
 
-## 1. The model maps columns once; plain code does everything else
+## 1. The model maps columns once, plain code does everything else
 
 **Chosen:** one model call per new supplier, to propose the column mapping, plus one small call when a mapped column disappears. Each call sees the header and 3 sample rows. A fix sees only the missing column names and 3 values from each new column. Matching, parsing, money and layout detection are plain code.
 
-**Rejected:** asking the model to reconcile, or sending it the whole file. Reconciliation must be exact and repeatable, and it runs daily. Sending the whole file buys nothing: on the demo files, 3 rows instead of the full file cut onboarding from 1,200 to 506 tokens (58%), and both mappings were still correct.
+**Rejected:** asking the model to reconcile, or sending it the whole file. Reconciliation must be exact and repeatable and it runs daily. Sending the whole file buys nothing: on the demo files, 3 rows instead of the full file cut onboarding from 1,200 to 506 tokens (58%) and both mappings were still correct.
 
-**Result:** a repeat run makes 0 model calls, and the full demo used 778 of the 10,000-token budget with prompt v2 (636 with v1).
+**Result:** a repeat run makes 0 model calls and the full demo used 778 of the 10,000-token budget with prompt v2 (636 with v1).
 
 ## 2. Code checks the model's proposal before a person sees it
 
@@ -22,9 +22,9 @@ If the model says "net" but 8 of 9 sample rows match our gross amounts, the revi
 
 **Rejected:** showing the raw proposal and relying on the reviewer. Trap 3 (net vs tax-inclusive amounts) looks right at a glance and gives wrong results on every row. These checks cost 0 tokens and turn the approval into a decision based on evidence.
 
-## 3. A missing mapped column stops the run; a new extra column only warns *(least sure)*
+## 3. A missing mapped column stops the run, a new extra column only warns *(least sure)*
 
-**Chosen:** if a column the mapping uses is gone, the run stops and asks a person. That costs one small model call to suggest the replacement, or no call if nothing could replace it. If the file just gains a new column, the run continues and reports it.
+**Chosen:** if a column the mapping uses is gone, the run stops and asks a person. That costs one small model call to suggest the replacement or no call if nothing could replace it. If the file just gains a new column, the run continues and reports it.
 
 **Rejected:** stopping on any header change. An extra column can't change which values we read, so stopping would cost Finance a review for nothing.
 
@@ -35,20 +35,20 @@ If the model says "net" but 8 of 9 sample rows match our gross amounts, the revi
 **Chosen:** gemini-3.1-flash-lite, about $0.00018 per onboarding.
 
 **Rejected:**
-- **gemini-3.5-flash:** about 5x the cost, and no accuracy gain. It got 8/8 on the harder layouts; so did Flash-Lite, which then got 12/12 once two injection attempts, guest data and a European format were added (prompt v2).
+- **gemini-3.5-flash:** about 5x the cost and no accuracy gain. It got 8/8 on the harder layouts; so did Flash-Lite, which then got 12/12 once two injection attempts, guest data and a European format were added (prompt v2).
 - **gemini-2.5-flash-lite:** about 3.4x cheaper, and also 8/8.
 
-**Why I'm unsure:** the cheaper model lost nothing I could measure. I kept 3.1 because 2.5 is an older generation (Google has already shut down 2.0), because the saving is under one cent a month at 50 suppliers, and because 8 test layouts is a small sample. With real supplier headers and higher volume, I'd re-run `scripts/eval_mapping_live.py` and could switch with one line in `.env`.
+**Why I'm unsure:** the cheaper model lost nothing I could measure. I kept 3.1 because 2.5 is an older generation (Google has already shut down 2.0), because the saving is under one cent a month at 50 suppliers and because 8 test layouts is a small sample. With real supplier headers and higher volume, I'd re-run `scripts/eval_mapping_live.py` and could switch with one line in `.env`.
 
 ## 5. LangGraph for the approval pause; Gemini called directly
 
-**Chosen:** a small LangGraph graph. Its `interrupt()` pauses the run at the approval step, keeps the state in a checkpointer, and resumes with the person's decision. The model is called directly through the Gemini SDK with a JSON schema, so the answer is typed and validated.
+**Chosen:** a small LangGraph graph. Its `interrupt()` pauses the run at the approval step, keeps the state in a checkpointer and resumes with the person's decision. The model is called directly through the Gemini SDK with a JSON schema, so the answer is typed and validated.
 
 **Rejected:**
 - **The Claude Agent SDK.** It runs only Claude models, and its agent loop sends tool definitions on every turn, spending tokens on a task with one decision.
 - **A plain script.** It works, but the approval pause and resume would be hand-built.
 
-LangGraph adds no tokens. It holds the flow, and the routing is plain code.
+LangGraph adds no tokens. It holds the flow and the routing is plain code.
 
 ## Decisions behind the additions (beyond the brief)
 
@@ -63,7 +63,7 @@ LangGraph adds no tokens. It holds the flow, and the routing is plain code.
 **Chosen:** lines with the same reference are summed and compared once. The same line repeated is a duplicate. Several lines totalling less than our amount (a deposit, or a discount line) is **partially billed**. A credit note nets off against its invoice line.
 
 **Rejected:**
-- **Flagging every repeated reference as a duplicate**, as the first version did. Split billing is normal, and flagging it would bury the real duplicates.
+- **Flagging every repeated reference as a duplicate**, as the first version did. Split billing is normal and flagging it would bury the real duplicates.
 - **Reporting shortfalls as plain amount mismatches.** "Partially billed" tells Finance to expect another line, not to dispute the price.
 
 ### 8. A meaning check that looks for contrast, tuned on the at-scale evaluation
@@ -89,7 +89,7 @@ LangGraph adds no tokens. It holds the flow, and the routing is plain code.
 **Chosen:** the Hotel Booking Demand dataset (Antonio, de Almeida & Nunes, 2019; about 119,000 real bookings; open-access CC BY data article), for realistic stay dates, nights and rates at volume. Traps are planted at known rates, so every expected status is known.
 
 **Rejected:**
-- **Valentine and GitTables:** schema-matching and table corpora built for data-lake matching, not supplier statements, and far larger to download than useful here.
+- **Valentine and GitTables:** schema-matching and table corpora built for data-lake matching, not supplier statements and far larger to download than useful here.
 - **Receipt datasets like SROIE:** scanned images, which this agent doesn't read.
 
 **Limit:** because the traps are mine, 100% correct proves robustness at volume, not independent accuracy. The meaningful numbers are the wrong-mapping results: 0 silent matches.

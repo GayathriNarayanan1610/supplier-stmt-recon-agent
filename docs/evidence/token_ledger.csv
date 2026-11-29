@@ -1,0 +1,3 @@
+timestamp,run_id,step,supplier,file,model,input_tokens,output_tokens,thinking_tokens,cost_usd,why,prompt_version
+2026-11-29T08:33:44+00:00,33bd6887,onboard,Desert Rose Hotels,supplier_a_2026-10.csv,gemini-3.1-flash-lite,215,110,0,0.000219,first time this supplier is seen: column meaning needs judgement,v2
+2026-11-29T08:34:58+00:00,5f34928f,meaning check,Desert Rose Hotels,supplier_a_2026-12_gross.csv,none,0,0,0,0,"amounts changed meaning (net/gross): caught by plain code, approved by a person",

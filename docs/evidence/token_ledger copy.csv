@@ -1,0 +1,5 @@
+timestamp,run_id,step,supplier,file,model,input_tokens,output_tokens,thinking_tokens,cost_usd,why,prompt_version
+2026-11-29T12:04:38+00:00,77e7c33f,onboard,Desert Rose Hotels,supplier_a_2026-10.csv,gemini-3.1-flash-lite,215,110,0,0.000219,first time this supplier is seen: column meaning needs judgement,v2
+2026-11-29T12:04:56+00:00,fc10fec4,onboard,Gulf Coast Stays,supplier_b_2026-10.xlsx,gemini-3.1-flash-lite,188,108,0,0.000209,first time this supplier is seen: column meaning needs judgement,v2
+2026-11-29T12:05:10+00:00,6ded27a4,repeat run,Desert Rose Hotels,supplier_a_2026-10_resend.csv,none,0,0,0,0,"saved mapping reused, layout unchanged",
+2026-11-29T12:05:22+00:00,36f43d8f,layout fix,Desert Rose Hotels,supplier_a_2026-11_renamed.csv,gemini-3.1-flash-lite,115,42,0,0.000092,a mapped column disappeared: only the changed columns are sent,v2

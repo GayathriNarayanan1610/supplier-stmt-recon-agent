@@ -1,0 +1,17 @@
+{
+  "supplier": "Gulf Coast Stays",
+  "ref_column": "Client Ref No.",
+  "amount_column": "Total (Incl. Tax)",
+  "currency_column": null,
+  "currency_in_amount": true,
+  "amount_basis": "gross",
+  "decimal_separator": ".",
+  "fixed_currency": null,
+  "ignored_columns": [
+    "Hotel"
+  ],
+  "header_fingerprint": "3e5af41c79f51eaf",
+  "approved_by": "Gayathri",
+  "approved_at": "2026-11-29T12:05:01+00:00",
+  "version": 1
+}

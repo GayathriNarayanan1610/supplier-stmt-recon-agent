@@ -1,0 +1,25 @@
+model,layout,correct,problems,input_tokens,output_tokens,thinking_tokens,cost_usd
+gemini-2.5-flash-lite,M1 invoice number next to our reference,True,,173,90,0,0.000053
+gemini-2.5-flash-lite,M2 supplier's own ref next to ours,True,,168,91,0,0.000053
+gemini-2.5-flash-lite,M3 upper-case codes with a VAT column,True,,163,94,0,0.000054
+gemini-2.5-flash-lite,M4 currency inside a tax-inclusive total,True,,145,91,0,0.000051
+gemini-2.5-flash-lite,"M5 price, tax and total side by side",True,,179,90,0,0.000054
+gemini-2.5-flash-lite,M6 French headers,True,,163,91,0,0.000053
+gemini-2.5-flash-lite,"M7 short headers, currency inside amount",True,,186,87,0,0.000053
+gemini-2.5-flash-lite,M8 net and gross columns both present,True,,162,95,0,0.000054
+gemini-3.1-flash-lite,M1 invoice number next to our reference,True,,173,97,0,0.000189
+gemini-3.1-flash-lite,M2 supplier's own ref next to ours,True,,168,88,0,0.000174
+gemini-3.1-flash-lite,M3 upper-case codes with a VAT column,True,,163,100,0,0.000191
+gemini-3.1-flash-lite,M4 currency inside a tax-inclusive total,True,,145,89,0,0.000170
+gemini-3.1-flash-lite,"M5 price, tax and total side by side",True,,179,93,0,0.000184
+gemini-3.1-flash-lite,M6 French headers,True,,163,94,0,0.000182
+gemini-3.1-flash-lite,"M7 short headers, currency inside amount",True,,186,93,0,0.000186
+gemini-3.1-flash-lite,M8 net and gross columns both present,True,,162,88,0,0.000172
+gemini-3.5-flash,M1 invoice number next to our reference,True,,173,95,0,0.001115
+gemini-3.5-flash,M2 supplier's own ref next to ours,True,,168,85,0,0.001017
+gemini-3.5-flash,M3 upper-case codes with a VAT column,True,,163,65,0,0.000830
+gemini-3.5-flash,M4 currency inside a tax-inclusive total,True,,145,93,0,0.001055
+gemini-3.5-flash,"M5 price, tax and total side by side",True,,179,84,0,0.001025
+gemini-3.5-flash,M6 French headers,True,,163,84,0,0.001001
+gemini-3.5-flash,"M7 short headers, currency inside amount",True,,186,60,0,0.000819
+gemini-3.5-flash,M8 net and gross columns both present,True,,162,86,0,0.001017

@@ -1,0 +1,17 @@
+{
+  "supplier": "Desert Rose Hotels",
+  "ref_column": "Reference",
+  "amount_column": "Amount (Net)",
+  "currency_column": "Curr",
+  "currency_in_amount": false,
+  "amount_basis": "net",
+  "decimal_separator": ".",
+  "fixed_currency": null,
+  "ignored_columns": [
+    "Stay Date"
+  ],
+  "header_fingerprint": "60f3baa9b1a6efe6",
+  "approved_by": "Gayathri",
+  "approved_at": "2026-11-29T12:05:27+00:00",
+  "version": 2
+}

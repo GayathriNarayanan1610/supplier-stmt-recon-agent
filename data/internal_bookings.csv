@@ -1,0 +1,51 @@
+booking_ref,supplier,hotel,check_in,net_amount,tax_amount,gross_amount,currency
+BK-1001,Desert Rose Hotels,Desert Rose Riyadh,2026-10-22,431.00,43.10,474.10,USD
+BK-1002,Desert Rose Hotels,Desert Rose Riyadh,2026-10-23,1250.50,125.05,1375.55,SAR
+BK-1003,Desert Rose Hotels,Desert Rose Riyadh,2026-10-24,344.70,34.47,379.17,USD
+BK-1004,Desert Rose Hotels,Desert Rose Riyadh,2026-10-25,442.05,44.21,486.26,USD
+BK-1005,Desert Rose Hotels,Desert Rose Riyadh,2026-10-26,539.40,53.94,593.34,SAR
+BK-1006,Desert Rose Hotels,Desert Rose Riyadh,2026-10-27,636.75,63.67,700.42,USD
+BK-1007,Desert Rose Hotels,Desert Rose Riyadh,2026-10-28,734.10,73.41,807.51,USD
+BK-1008,Desert Rose Hotels,Desert Rose Riyadh,2026-10-01,831.45,83.15,914.60,SAR
+BK-1009,Desert Rose Hotels,Desert Rose Riyadh,2026-10-02,928.80,92.88,1021.68,USD
+BK-1010,Desert Rose Hotels,Desert Rose Riyadh,2026-10-03,1026.15,102.61,1128.76,USD
+BK-1011,Desert Rose Hotels,Desert Rose Riyadh,2026-10-04,1123.50,112.35,1235.85,SAR
+BK-1012,Desert Rose Hotels,Desert Rose Riyadh,2026-10-05,1220.85,122.09,1342.94,USD
+BK-1013,Desert Rose Hotels,Desert Rose Riyadh,2026-10-06,1318.20,131.82,1450.02,USD
+BK-1014,Desert Rose Hotels,Desert Rose Riyadh,2026-10-07,1415.55,141.55,1557.10,SAR
+BK-1015,Desert Rose Hotels,Desert Rose Riyadh,2026-10-08,1512.90,151.29,1664.19,USD
+BK-1016,Desert Rose Hotels,Desert Rose Riyadh,2026-10-09,1610.25,161.03,1771.28,USD
+BK-1017,Desert Rose Hotels,Desert Rose Riyadh,2026-10-10,1707.60,170.76,1878.36,SAR
+BK-1018,Desert Rose Hotels,Desert Rose Riyadh,2026-10-11,1804.95,180.49,1985.44,USD
+BK-1019,Desert Rose Hotels,Desert Rose Riyadh,2026-10-12,1902.30,190.23,2092.53,USD
+BK-1020,Desert Rose Hotels,Desert Rose Riyadh,2026-10-13,1999.65,199.97,2199.62,SAR
+BK-1021,Desert Rose Hotels,Desert Rose Riyadh,2026-11-05,2097.00,209.70,2306.70,USD
+BK-2001,Gulf Coast Stays,Gulf Coast Dubai Marina,2026-10-14,295.24,14.76,310.00,AED
+BK-2002,Gulf Coast Stays,Gulf Coast Dubai Marina,2026-10-15,283.10,14.16,297.26,AED
+BK-2003,Gulf Coast Stays,Gulf Coast Dubai Marina,2026-10-16,326.20,16.31,342.51,AED
+BK-2004,Gulf Coast Stays,Gulf Coast Dubai Marina,2026-10-17,369.30,18.46,387.76,AED
+BK-2005,Gulf Coast Stays,Gulf Coast Dubai Marina,2026-10-18,412.40,20.62,433.02,AED
+BK-2006,Gulf Coast Stays,Gulf Coast Dubai Marina,2026-10-19,455.50,22.78,478.28,AED
+BK-2007,Gulf Coast Stays,Gulf Coast Dubai Marina,2026-10-20,498.60,24.93,523.53,AED
+BK-2008,Gulf Coast Stays,Gulf Coast Dubai Marina,2026-10-21,541.70,27.08,568.78,AED
+BK-2010,Gulf Coast Stays,Gulf Coast Dubai Marina,2026-10-23,627.90,31.40,659.30,AED
+BK-2011,Gulf Coast Stays,Gulf Coast Dubai Marina,2026-10-24,671.00,33.55,704.55,AED
+BK-2012,Gulf Coast Stays,Gulf Coast Dubai Marina,2026-10-25,714.10,35.70,749.80,AED
+BK-2013,Gulf Coast Stays,Gulf Coast Dubai Marina,2026-10-26,757.20,37.86,795.06,AED
+BK-2014,Gulf Coast Stays,Gulf Coast Dubai Marina,2026-10-27,800.30,40.02,840.32,AED
+BK-2015,Gulf Coast Stays,Gulf Coast Dubai Marina,2026-10-28,843.40,42.17,885.57,AED
+BK-3001,Oasis Retreats,Oasis Muscat,2026-10-06,180.00,9.00,189.00,OMR
+BK-3002,Oasis Retreats,Oasis Muscat,2026-10-07,265.55,13.28,278.83,OMR
+BK-3003,Oasis Retreats,Oasis Muscat,2026-10-08,351.10,17.56,368.66,OMR
+BK-3004,Oasis Retreats,Oasis Muscat,2026-10-09,436.65,21.83,458.48,OMR
+BK-3005,Oasis Retreats,Oasis Muscat,2026-10-10,522.20,26.11,548.31,OMR
+BK-3006,Oasis Retreats,Oasis Muscat,2026-10-11,607.75,30.39,638.14,OMR
+BK-3007,Oasis Retreats,Oasis Muscat,2026-10-12,693.30,34.66,727.96,OMR
+BK-3008,Oasis Retreats,Oasis Muscat,2026-10-13,778.85,38.94,817.79,OMR
+BK-3009,Oasis Retreats,Oasis Muscat,2026-10-14,864.40,43.22,907.62,OMR
+BK-3010,Oasis Retreats,Oasis Muscat,2026-10-15,949.95,47.50,997.45,OMR
+BK-3011,Oasis Retreats,Oasis Muscat,2026-10-16,1035.50,51.78,1087.28,OMR
+BK-3012,Oasis Retreats,Oasis Muscat,2026-10-17,1121.05,56.05,1177.10,OMR
+BK-3013,Oasis Retreats,Oasis Muscat,2026-10-18,1206.60,60.33,1266.93,OMR
+BK-3014,Oasis Retreats,Oasis Muscat,2026-10-19,1292.15,64.61,1356.76,OMR
+BK-3015,Oasis Retreats,Oasis Muscat,2026-11-12,1377.70,68.88,1446.58,OMR

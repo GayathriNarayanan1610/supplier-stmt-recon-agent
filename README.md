@@ -132,8 +132,8 @@ These were added after the core build, at the reviewer-facing cost of more code 
 | [docs/decision_log.md](docs/decision_log.md) | The five main decisions with the option rejected, the two I'm least sure about, and the decisions behind the additions |
 | [docs/test_results.md](docs/test_results.md) | All 27 test cases, expected vs actual |
 | [docs/eval_at_scale.md](docs/eval_at_scale.md) | The at-scale evaluation on public booking data |
-| [docs/mission2_voice_agent.md](docs/mission2_voice_agent.md) | One-page sketch: the voice agent |
-| [docs/mission3_whatsapp_bridge.md](docs/mission3_whatsapp_bridge.md) | One-page sketch: the WhatsApp to Slack bridge |
+| [docs/mission2_voice_agent.md](docs/mission2_mission3.md) | One-page sketch: the voice agent |
+| [docs/mission3_whatsapp_bridge.md](docs/mission2_mission3.md) | One-page sketch: the WhatsApp to Slack bridge |
 
 ## Repository map
 

@@ -22,7 +22,7 @@ from recon.agent import INTERNAL_FILE, OUTPUT_DIR, build_agent, new_run
 from recon.loaders import MAX_BYTES, load_internal_bookings, load_statement
 from recon.mapping import MAPPINGS_DIR, Mapping, clean_header, read_history
 from recon.normalise import KNOWN_CURRENCIES, parse_amount
-from recon.validate import validate
+from recon.validate import BLOCK_PREFIX, validate
 
 ROOT = Path(__file__).resolve().parent
 STATEMENTS = ROOT / "data" / "statements"
@@ -190,6 +190,7 @@ with tab_run:
                   "amount_basis": basis, "decimal_separator": decimal,
                   "ignored_columns": [h for h in headers if h not in (ref, amount, currency)]}
         warnings = validate(Mapping(**edited), statement, internal)
+        blocked = any(w.startswith(BLOCK_PREFIX) for w in warnings)
         if warnings:
             st.error("Checks failed:\n\n" + "\n".join(f"- {w}" for w in warnings))
         else:
@@ -198,14 +199,16 @@ with tab_run:
 
         approve_col, reject_col = st.columns(2)
         if approve_col.button("Approve and reconcile", type="primary", key=f"{run_key}_approve",
-                              disabled=not approver.strip(), width="stretch"):
+                              disabled=blocked or not approver.strip(), width="stretch"):
             changes = {k: v for k, v in edited.items() if v != proposal.get(k)}
             resume({"action": "approve", "edits": changes, "approver": approver.strip()})
             st.rerun()
         if reject_col.button("Reject", key=f"{run_key}_reject", width="stretch"):
             resume({"action": "reject"})
             st.rerun()
-        if not approver.strip():
+        if blocked:
+            st.caption("Approval is blocked: change the reference column, or reject.")
+        elif not approver.strip():
             st.caption("Enter your name to approve.")
 
     else:

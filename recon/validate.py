@@ -4,6 +4,12 @@ Used twice:
   * before a person approves a proposal (onboarding or layout fix)
   * on every repeat run, to notice that the *meaning* of a column changed
     even though the headers did not (the "basis drift" check)
+
+A reference match alone is weak evidence: an invoice number can equal one of our
+booking references by coincidence. A reference AND its amount agreeing with the same
+booking is strong evidence. So the reference column is judged on both together, and
+compared with every other column that could hold the reference. If another column
+clearly fits better, approval is blocked (see blocking_issues).
 """
 
 from dataclasses import dataclass
@@ -15,6 +21,10 @@ from recon.normalise import (guess_decimal_separator, normalise_currency, normal
                              parse_amount)
 
 CHECK_ROWS = 10  # read locally, never sent to the model
+EVIDENCE_ROWS = 200  # rows used to judge the reference column (local, zero tokens)
+MIN_AGREEMENT = 0.5  # share of matched references whose amount must also agree
+RIVAL_MIN = 3        # a rival column needs at least this many agreeing references to block
+BLOCK_PREFIX = "BLOCKED: "
 
 
 def find_column(df: pd.DataFrame, name: str | None) -> str | None:
@@ -56,6 +66,82 @@ def basis_evidence(mapping: Mapping, statement: pd.DataFrame, internal: pd.DataF
             if ours_amount is not None and abs(ours_amount - amount) <= 0.01:
                 setattr(evidence, basis, getattr(evidence, basis) + 1)
     return evidence
+
+
+@dataclass
+class RefEvidence:
+    column: str
+    refs: int     # distinct values in this column that are our booking references for the supplier
+    agreed: int   # of those, how many whose amount (summed per reference) equals our net or gross
+
+    @property
+    def share(self) -> float:
+        return self.agreed / self.refs if self.refs else 0.0
+
+
+def reference_evidence(statement: pd.DataFrame, internal: pd.DataFrame, supplier: str, column: str,
+                       amount_col: str, decimal_separator: str = ".",
+                       rows: int = EVIDENCE_ROWS) -> RefEvidence:
+    """How well does `column` work as the booking reference? Zero tokens.
+
+    Amounts are summed per reference first, so split lines and credit notes still agree
+    with the booking. A coincidental match (an invoice number that happens to equal a
+    booking reference) matches on the reference but almost never on the amount.
+    """
+    ours = internal[internal["supplier"] == supplier]
+    by_ref = {normalise_ref(r["booking_ref"]): r for _, r in ours.iterrows()}
+    totals: dict[str, float] = {}
+    for _, row in statement.head(rows).iterrows():
+        ref = normalise_ref(row[column])
+        if ref is None or ref not in by_ref:
+            continue
+        amount, _ = parse_amount(row[amount_col], decimal_separator)
+        totals[ref] = totals.get(ref, 0.0) + (float(amount) if amount is not None else float("nan"))
+    agreed = 0
+    for ref, total in totals.items():
+        for column_name in ("net_amount", "gross_amount"):
+            ours_amount, _ = parse_amount(by_ref[ref][column_name])
+            if ours_amount is not None and abs(float(ours_amount) - total) <= 0.01:
+                agreed += 1
+                break
+    return RefEvidence(column=column, refs=len(totals), agreed=agreed)
+
+
+def reference_checks(mapping: Mapping, statement: pd.DataFrame, internal: pd.DataFrame) -> tuple[list[str], list[str]]:
+    """Judge the chosen reference column on reference + amount, against every other column.
+
+    Returns (warnings, blockers). Blockers are also meant to be shown as warnings.
+    """
+    ref_col, amount_col = find_column(statement, mapping.ref_column), find_column(statement, mapping.amount_column)
+    if not ref_col or not amount_col:
+        return [], []
+    warnings: list[str] = []
+    blockers: list[str] = []
+    chosen = reference_evidence(statement, internal, mapping.supplier, ref_col, amount_col, mapping.decimal_separator)
+
+    if chosen.refs and chosen.share < MIN_AGREEMENT:
+        warnings.append(
+            f"'{ref_col}' matches {chosen.refs} of our booking references, but the amount agrees on only "
+            f"{chosen.agreed}/{chosen.refs}. The column may hold another ID (for example an invoice number) "
+            f"that collides with our references by coincidence"
+        )
+
+    skip = {ref_col, amount_col, find_column(statement, mapping.currency_column)}
+    rivals = [reference_evidence(statement, internal, mapping.supplier, col, amount_col, mapping.decimal_separator)
+              for col in statement.columns if col not in skip]
+    best = max(rivals, key=lambda e: e.agreed, default=None)
+    if best and best.agreed >= max(RIVAL_MIN, 2 * chosen.agreed) and best.agreed > chosen.agreed:
+        blockers.append(
+            f"'{best.column}' fits our bookings far better than the proposed reference column '{ref_col}': "
+            f"reference and amount agree on {best.agreed} bookings, against {chosen.agreed}. "
+            f"Choose the reference column again before approving"
+        )
+    return warnings, blockers
+
+
+def blocking_issues(mapping: Mapping, statement: pd.DataFrame, internal: pd.DataFrame) -> list[str]:
+    """Problems that must stop approval, not just warn. Checked again when the person approves."""
+    return reference_checks(mapping, statement, internal)[1]
 
 
 def basis_drift(mapping: Mapping, statement: pd.DataFrame, internal: pd.DataFrame) -> str | None:
@@ -137,4 +223,6 @@ def validate(mapping: Mapping, statement: pd.DataFrame, internal: pd.DataFrame) 
                 f"amount_basis is '{chosen}' but {ev.hits(other)}/{ev.compared} sample rows match our "
                 f"{other} amounts and only {ev.hits(chosen)}/{ev.compared} match {chosen}"
             )
-    return warnings
+
+    ref_warnings, blockers = reference_checks(mapping, statement, internal)
+    return [BLOCK_PREFIX + b for b in blockers] + warnings + ref_warnings

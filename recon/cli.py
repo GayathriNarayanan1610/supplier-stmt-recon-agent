@@ -20,7 +20,7 @@ from recon import ledger
 from recon.agent import INTERNAL_FILE, OUTPUT_DIR, build_agent, new_run
 from recon.loaders import load_internal_bookings, load_statement
 from recon.mapping import MAPPINGS_DIR, Mapping, clean_header
-from recon.validate import validate
+from recon.validate import BLOCK_PREFIX, validate
 
 EDITABLE = ["ref_column", "amount_column", "currency_column", "currency_in_amount",
             "fixed_currency", "decimal_separator", "amount_basis", "ignored_columns"]
@@ -87,6 +87,9 @@ def ask_person(payload: dict, statement, internal) -> dict:
         show_proposal(payload, statement)
         choice = input("\n[a]pprove, [e]dit, [r]eject: ").strip().lower()
         if choice.startswith("a"):
+            if any(w.startswith(BLOCK_PREFIX) for w in payload["warnings"]):
+                print("  Approval is blocked. Edit ref_column, or reject.")
+                continue
             approver = input(f"Approved by [{getpass.getuser()}]: ").strip() or getpass.getuser()
             return {"action": "approve", "edits": edits, "approver": approver}
         if choice.startswith("r"):

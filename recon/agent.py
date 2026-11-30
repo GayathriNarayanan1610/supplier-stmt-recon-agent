@@ -34,7 +34,7 @@ from recon.mapping import (Mapping, check_layout, fingerprint, load_mapping, rec
 from recon.proposal import to_mapping
 from recon.reconcile import reconcile, summarise, to_dataframe
 from recon.security import prepare_sample, scan_file
-from recon.validate import basis_drift, validate
+from recon.validate import basis_drift, blocking_issues, validate
 
 ROOT = Path(__file__).resolve().parent.parent
 INTERNAL_FILE = ROOT / "data" / "internal_bookings.csv"
@@ -181,6 +181,12 @@ def build_agent(model: ModelClient, *, mappings_dir: Path | None = None,
         previous = load_mapping(state["supplier"], **mapping_kwargs)
         edits = decision.get("edits", {})
         mapping = Mapping(**{**state["proposal"], **edits})
+        # Last line of defence: the page and the CLI already refuse, but the agent checks again,
+        # so no caller can save a mapping that another column clearly fits better.
+        blockers = blocking_issues(mapping, _statement(state), internal)
+        if blockers:
+            return {"status": "blocked",
+                    "message": "Approval refused, nothing was saved: " + " ".join(blockers)}
         mapping.approved_by = decision.get("approver") or getpass.getuser()
         mapping.approved_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
         mapping.version = (previous.version if previous else 0) + 1
@@ -197,7 +203,7 @@ def build_agent(model: ModelClient, *, mappings_dir: Path | None = None,
         return {"proposal": mapping.model_dump(), "warnings": []}
 
     def route_after_review(state: RunState) -> str:
-        return END if state.get("status") == "rejected" else "reconcile"
+        return END if state.get("status") in ("rejected", "blocked") else "reconcile"
 
     def stop(state: RunState) -> RunState:
         if state.get("model_calls", 0) == 0:
